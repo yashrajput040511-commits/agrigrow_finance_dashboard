@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriGrow | Financial Dashboard</title>
+<style>
+:root{
+  --bg: #fff7ef;
+  --surface: #ffffff;
+  --ink: #2b180e;
+  --muted: #7c5f4e;
+  --line: #f1e3d7;
+  --green: #c96f2d;
+  --green2: #ffead8;
+  --lime: #ffd3a6;
+  --dark: #5a321d;
+  --gold: #e59a38;
+  --shadow: 0 12px 32px rgba(90, 50, 29, .08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}
+aside{background:var(--dark);color:#fdf3eb;padding:26px 18px;display:flex;flex-direction:column;gap:28px}
+.brand{display:flex;align-items:center;gap:11px;padding:0 8px}
+.logo{width:40px;height:40px;border-radius:13px;background:var(--lime);display:grid;place-items:center;color:var(--dark);font-size:22px}
+.brand b{display:block;font-size:17px;letter-spacing:.2px}
+.brand small{color:#e2c4ae;font-size:11px;letter-spacing:1.3px;text-transform:uppercase}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#cfa98e;padding:0 12px;margin-bottom:7px}
+.nav{display:grid;gap:6px}
+.nav a{color:#ebd3c1;text-decoration:none;padding:11px 12px;border-radius:10px;display:flex;gap:12px;align-items:center;font-size:13px;transition:background .16s ease,color .16s ease}
+.nav a.active,.nav a:hover{background:#78452a;color:#ffffff}
+.nav a span{width:20px;text-align:center;font-size:16px}
+.side-note{margin-top:auto;border:1px solid #825035;border-radius:14px;padding:14px;color:#ebd3c1;font-size:12px}
+.side-note b{color:#fff;display:block;margin-bottom:5px}
+main{padding:30px clamp(18px,3vw,42px);max-width:1500px;width:100%;margin:auto}
+.tab-panel{display:none;animation:tabIn .22s ease}
+.tab-panel.active{display:block}
+@keyframes tabIn{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:25px}
+.crumb{color:var(--muted);font-size:12px}
+.top-right{display:flex;align-items:center;gap:10px}
+.pill{background:#fff;border:1px solid var(--line);border-radius:30px;padding:8px 13px;font-size:12px;color:#6e503f}
+.avatar{background:var(--green2);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:var(--green);font-weight:700}
+.hero{background:linear-gradient(115deg,#5a321d,#c96f2d);color:#fff;border-radius:22px;padding:30px 32px;display:grid;grid-template-columns:1.5fr .8fr;gap:20px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero:after{content:"";position:absolute;width:340px;height:340px;border:1px solid #ffffff1c;border-radius:50%;right:5%;top:-190px;box-shadow:0 0 0 35px #ffffff0a,0 0 0 70px #ffffff06}
+.eyebrow{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--lime);font-weight:700}
+.hero h1{font-size:clamp(27px,3vw,39px);line-height:1.12;margin:10px 0}
+.hero p{color:#f9e6d7;max-width:650px;margin:0 0 20px;font-size:14px}
+.hero-meta{display:flex;gap:9px;flex-wrap:wrap}
+.tag{border:1px solid #ffffff45;background:#ffffff14;border-radius:30px;padding:6px 11px;font-size:11px;color:#fff4eb}
+.hero-stat{align-self:center;justify-self:end;position:relative;z-index:1;background:#ffffff14;border:1px solid #ffffff30;border-radius:17px;padding:18px 20px;min-width:205px}
+.hero-stat small{color:#f6decb}
+.hero-stat strong{display:block;font-size:27px;margin:4px 0}
+.hero-stat em{font-style:normal;color:var(--lime);font-size:11px}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:27px 0 13px;gap:12px}
+.section-head h2{font-size:18px;margin:0}
+.section-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
+.subtle{font-size:11px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.metric,.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.metric{padding:17px}
+.metric-top{display:flex;justify-content:space-between;color:var(--muted);font-size:11px}
+.metric-icon{background:var(--green2);color:var(--green);width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px}
+.metric strong{display:block;font-size:23px;margin:9px 0 1px;letter-spacing:-.5px}
+.metric small{color:var(--muted);font-size:11px}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:15px}
+.panel{padding:20px}
+.panel h3{font-size:15px;margin:0 0 4px}
+.panel .desc{font-size:11px;color:var(--muted);margin:0 0 17px}
+.field-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field label{display:block;color:#6f5343;font-size:11px;margin-bottom:5px}
+.field input,.field select{width:100%;border:1px solid #ead8c9;border-radius:9px;padding:10px 11px;background:#fffcfa;color:var(--ink);outline:none}
+.field input:focus,.field select:focus{border-color:var(--green);box-shadow:0 0 0 3px #c96f2d1f}
+.unit{font-size:10px;color:#937564;margin-top:3px}
+.result{margin-top:15px;background:var(--green2);border:1px solid #f5d3b6;border-radius:12px;padding:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.result span{font-size:11px;color:#7a4b2d}
+.result strong{font-size:22px;color:#a8561c}
+.formula{background:#fcf6f0;border-radius:9px;padding:10px 12px;font:12px ui-monospace,SFMono-Regular,Consolas,monospace;color:#683d24;margin-top:12px;overflow-wrap:anywhere}
+.bars{display:grid;gap:14px;margin-top:10px}
+.bar-row{display:grid;grid-template-columns:100px 1fr 55px;gap:10px;align-items:center;font-size:11px}
+.track{height:9px;background:#f4e8de;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#eba365,#c96f2d);border-radius:20px}
+.table{width:100%;border-collapse:collapse;font-size:12px}
+.table th{text-align:left;color:#876958;font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.6px;padding:9px 6px;border-bottom:1px solid var(--line)}
+.table td{padding:11px 6px;border-bottom:1px solid #f6ebe1}
+.table tr:last-child td{border:0}
+.positive{color:#b65b1c;font-weight:650}
+.negative{color:#b8392e;font-weight:650}
+.formula-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.formula-card{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fffcfa}
+.formula-card b{font-size:12px;display:block;margin-bottom:6px}
+.formula-card code{font-size:11px;color:#9c4f19;white-space:normal}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;background:var(--green);color:white;border-radius:9px;padding:9px 13px;font-size:11px;font-weight:650}
+.btn.secondary{background:var(--green2);color:#7b411b;border:1px solid #f4d3b8}
+.footer{text-align:center;color:#a58977;font-size:10px;padding:28px 0 8px}
+@media(max-width:950px){.app{grid-template-columns:1fr}aside{padding:13px 16px;gap:12px}.brand{padding:0}.nav-label,.side-note{display:none}.nav{display:flex;overflow:auto}.nav a{white-space:nowrap;padding:8px 10px}.hero{grid-template-columns:1fr}.hero-stat{justify-self:start}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){main{padding:18px 13px}.top{margin-bottom:15px}.hero{padding:23px 19px}.grid2{grid-template-columns:1fr}.metrics{gap:9px}.metric{padding:13px}.metric strong{font-size:19px}.field-grid,.formula-list{grid-template-columns:1fr}.bar-row{grid-template-columns:85px 1fr 48px}}
+</style></head>
+<body><div class="app">
+<aside>
+ <div class="brand"><div class="logo">✳</div><div><b>AgriGrow</b><small>Finance workspace</small></div></div>
+ <div><div class="nav-label">WORKSPACE</div><nav class="nav">
+ <a class="active" href="#overview" data-tab="overview"><span>⌂</span>Overview</a><a href="#capital" data-tab="capital"><span>◈</span>Cost of capital</a><a href="#budget" data-tab="budget"><span>▤</span>Capital budgeting</a><a href="#working" data-tab="working"><span>◫</span>Working capital</a><a href="#fx" data-tab="fx"><span>⇄</span>FX & formulas</a></nav></div>
+ <div class="side-note"><b>Farm finance, made clear</b>Illustrative projections for a farm-services and smart-irrigation startup. Edit any assumption to explore outcomes.</div>
+</aside>
+<main>
+ <div class="top"><div class="crumb">Workspace / <b>Financial overview</b></div><div class="top-right"><span class="pill">INR · India</span><div class="avatar">A</div></div></div>
+ <div class="tab-panel active" id="panel-overview" data-panel="overview">
+ <section class="hero" id="overview"><div><div class="eyebrow">Agriculture-as-a-service · financial plan</div><h1>Grow smarter.<br>Plan every rupee.</h1><p>AgriGrow connects farmers with machinery rentals, drip irrigation, quality inputs and crop advisory. Use this workspace to evaluate funding, a new equipment investment and seasonal cash requirements.</p><div class="hero-meta"><span class="tag">Illustrative startup case</span><span class="tag">Solapur, Maharashtra</span><span class="tag">FY 2026–27</span></div></div><div class="hero-stat"><small>Proposed project investment</small><strong id="heroInvestment">₹12.00 lakh</strong><em>Farm equipment & irrigation hub</em></div></section>
+ <div class="section-head"><div><h2>Financial snapshot</h2><p>Live indicators based on the assumptions below</p></div><span class="subtle">Values update automatically</span></div>
+ <div class="metrics">
+ <div class="metric"><div class="metric-top">Weighted cost of capital <span class="metric-icon">%</span></div><strong id="mWacc">—</strong><small>WACC · annual</small></div>
+ <div class="metric"><div class="metric-top">Net present value <span class="metric-icon">↗</span></div><strong id="mNpv">—</strong><small>Capital budgeting</small></div>
+ <div class="metric"><div class="metric-top">Working capital <span class="metric-icon">◫</span></div><strong id="mWC">—</strong><small>Net current assets</small></div>
+ <div class="metric"><div class="metric-top">Profitability index <span class="metric-icon">◎</span></div><strong id="mPI">—</strong><small>Present value ratio</small></div>
+ </div>
+
+ </div>
+ <div class="tab-panel" id="panel-capital" data-panel="capital">
+ <div class="section-head" id="capital"><div><h2>01 · Cost of capital</h2><p>Estimate the blended financing cost for AgriGrow</p></div><span class="subtle">Editable assumptions</span></div>
+ <div class="grid2">
+ <section class="panel"><h3>Funding mix & required returns</h3><p class="desc">Enter funding amounts and annual costs. Debt cost is adjusted for the tax benefit.</p>
+ <div class="field-grid">
+ <div class="field"><label>Equity funding (₹ lakh)</label><input id="equity" type="number" min="0" step=".1" value="8"></div>
+ <div class="field"><label>Debt funding (₹ lakh)</label><input id="debt" type="number" min="0" step=".1" value="4"></div>
+ <div class="field"><label>Cost of equity (%)</label><input id="ke" type="number" step=".1" value="15"></div>
+ <div class="field"><label>Pre-tax cost of debt (%)</label><input id="kd" type="number" step=".1" value="10"></div>
+ <div class="field"><label>Corporate tax rate (%)</label><input id="tax" type="number" step=".1" value="25"></div>
+ </div><div class="result"><div><span>Weighted average cost of capital</span><br><b class="subtle">Annual financing hurdle rate</b></div><strong id="wacc">—</strong></div>
+ <div class="formula">WACC = (E / V × Ke) + (D / V × Kd × (1 − T))</div></section>
+ <section class="panel"><h3>Capital structure</h3><p class="desc">Share of total project funding from each source</p><div class="bars">
+ <div class="bar-row"><span>Equity</span><div class="track"><div class="fill" id="equityBar" style="width:66.7%"></div></div><b id="equityShare">66.7%</b></div>
+ <div class="bar-row"><span>Debt</span><div class="track"><div class="fill" id="debtBar" style="width:33.3%"></div></div><b id="debtShare">33.3%</b></div></div>
+ <div class="result"><div><span>Total funding</span><br><b class="subtle">Equity + debt</b></div><strong id="totalFunding">₹12.00 L</strong></div>
+ <p class="desc" style="margin-top:14px">A lower WACC generally reduces the minimum return required from long-term projects. Use realistic lender quotes and investor expectations.</p></section>
+ </div>
+
+ </div>
+ <div class="tab-panel" id="panel-budget" data-panel="budget">
+ <div class="section-head" id="budget"><div><h2>02 · Capital budgeting</h2><p>Assess a proposed machinery and drip-irrigation service hub</p></div><span class="subtle">Cash flows in ₹ lakh</span></div>
+ <div class="grid2">
+ <section class="panel"><h3>Project assumptions</h3><p class="desc">Illustrative investment and annual after-tax operating cash flows</p>
+ <div class="field-grid">
+ <div class="field"><label>Initial investment (₹ lakh)</label><input id="investment" type="number" min="0" step=".1" value="12"></div>
+ <div class="field"><label>Project life (years)</label><input id="life" type="number" min="1" max="20" step="1" value="5"></div>
+ <div class="field"><label>Annual cash flow (₹ lakh)</label><input id="cashflow" type="number" step=".1" value="3.6"></div>
+ <div class="field"><label>Discount rate (%)</label><input id="discount" type="number" step=".1" value="12"></div>
+ <div class="field"><label>Salvage value at end (₹ lakh)</label><input id="salvage" type="number" min="0" step=".1" value="1"></div>
+ </div><div class="result"><div><span>Net present value (NPV)</span><br><b class="subtle" id="npvStatus">—</b></div><strong id="npv">—</strong></div>
+ <div class="formula">NPV = Σ [CFₜ / (1 + r)ᵗ] − Initial Investment</div></section>
+ <section class="panel"><h3>Investment decision indicators</h3><p class="desc">Calculated from the project cash-flow assumptions</p>
+ <table class="table"><tbody>
+ <tr><td>Profitability index (PI)</td><td class="positive" id="pi">—</td></tr>
+ <tr><td>Simple payback period</td><td id="payback">—</td></tr>
+ <tr><td>Discount rate used</td><td id="rateUsed">—</td></tr>
+ <tr><td>Total undiscounted inflows</td><td id="totalInflows">—</td></tr>
+ <tr><td>Project life</td><td id="lifeUsed">—</td></tr>
+ </tbody></table><div class="formula">PI = PV of future cash inflows / Initial investment<br>Payback = Initial investment / Annual cash flow</div></section>
+ </div>
+
+ </div>
+ <div class="tab-panel" id="panel-working" data-panel="working">
+ <div class="section-head" id="working"><div><h2>03 · Working capital</h2><p>Estimate seasonal liquidity for seeds, fertiliser, fuel and farmer collections</p></div><span class="subtle">₹ lakh</span></div>
+ <div class="grid2">
+ <section class="panel"><h3>Current assets & current liabilities</h3><p class="desc">Use the latest seasonal balance estimate</p>
+ <div class="field-grid">
+ <div class="field"><label>Cash & bank balance</label><input id="cash" type="number" min="0" step=".1" value="1.5"></div>
+ <div class="field"><label>Farmer / customer receivables</label><input id="receivables" type="number" min="0" step=".1" value="2.8"></div>
+ <div class="field"><label>Seeds, fertiliser & spares inventory</label><input id="inventory" type="number" min="0" step=".1" value="2.2"></div>
+ <div class="field"><label>Other current assets</label><input id="otherAssets" type="number" min="0" step=".1" value=".5"></div>
+ <div class="field"><label>Supplier payables</label><input id="payables" type="number" min="0" step=".1" value="1.7"></div>
+ <div class="field"><label>Short-term expenses / borrowing</label><input id="shortLiab" type="number" min="0" step=".1" value="1"></div>
+ </div><div class="result"><div><span>Net working capital</span><br><b class="subtle">Current assets − current liabilities</b></div><strong id="workingCapital">—</strong></div>
+ <div class="formula">NWC = (Cash + Receivables + Inventory + Other Current Assets) − (Payables + Short-term Liabilities)</div></section>
+ <section class="panel"><h3>Liquidity position</h3><p class="desc">Breakdown of short-term resources and obligations</p>
+ <table class="table"><tbody><tr><td>Total current assets</td><td id="totalCA">—</td></tr><tr><td>Total current liabilities</td><td id="totalCL">—</td></tr><tr><td>Current ratio</td><td id="currentRatio">—</td></tr><tr><td>Quick assets</td><td id="quickAssets">—</td></tr><tr><td>Quick ratio</td><td id="quickRatio">—</td></tr></tbody></table>
+ <div class="formula">Current Ratio = Current Assets / Current Liabilities<br>Quick Ratio = (Current Assets − Inventory) / Current Liabilities</div>
+ <p class="desc" style="margin-top:13px">A positive working-capital balance helps meet seasonal operating costs. The ideal level depends on crop cycles, supplier credit and collection timing.</p></section>
+ </div>
+
+ </div>
+ <div class="tab-panel" id="panel-fx" data-panel="fx">
+ <div class="section-head" id="fx"><div><h2>04 · FX calculator & formula guide</h2><p>Currency conversion for imported pumps, sensors and farm equipment</p></div><span class="subtle">Manual exchange-rate assumption</span></div>
+ <div class="grid2">
+ <section class="panel"><h3>Foreign exchange calculator</h3><p class="desc">Illustrative USD to INR conversion. Enter the rate quoted by your bank or supplier.</p>
+ <div class="field-grid">
+ <div class="field"><label>Amount (USD)</label><input id="usd" type="number" min="0" step="1" value="2500"></div>
+ <div class="field"><label>Exchange rate (₹ per USD)</label><input id="fxrate" type="number" min="0" step=".01" value="83.5"></div>
+ <div class="field"><label>Bank / conversion fee (%)</label><input id="fxfee" type="number" min="0" step=".1" value="1"></div>
+ </div><div class="result"><div><span>Estimated landed currency cost</span><br><b class="subtle">Including entered conversion fee</b></div><strong id="fxresult">—</strong></div>
+ <div class="formula">INR Cost = USD Amount × Exchange Rate × (1 + Fee % / 100)</div></section>
+ <section class="panel"><h3>Quick formula reference</h3><p class="desc">Key formulas used throughout this dashboard</p><div class="formula-list">
+ <div class="formula-card"><b>Cost of equity</b><code>Ke = Risk-free rate + β × Market risk premium</code></div>
+ <div class="formula-card"><b>After-tax cost of debt</b><code>Kd(after tax) = Kd × (1 − Tax rate)</code></div>
+ <div class="formula-card"><b>WACC</b><code>(E/V × Ke) + (D/V × Kd × (1−T))</code></div>
+ <div class="formula-card"><b>NPV</b><code>Σ [CFₜ / (1+r)ᵗ] − Initial Outlay</code></div>
+ <div class="formula-card"><b>Profitability index</b><code>PV of inflows / Initial Investment</code></div>
+ <div class="formula-card"><b>Net working capital</b><code>Current Assets − Current Liabilities</code></div>
+ <div class="formula-card"><b>Current ratio</b><code>Current Assets / Current Liabilities</code></div>
+ <div class="formula-card"><b>FX conversion</b><code>Foreign Currency × Exchange Rate</code></div>
+ </div></section></div>
+ </div>
+ <div class="footer">AgriGrow Finance Workspace · Educational illustration only · Replace sample assumptions with verified business estimates</div>
+</main></div>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>Math.max(0,Number($(id).value)||0);
+const money=v=>'₹'+(Number.isFinite(v)?v.toFixed(2):'0.00')+' L';
+const inr=v=>'₹'+(Number.isFinite(v)?v.toLocaleString('en-IN',{maximumFractionDigits:2}):'0.00');
+function calc(){
+ const E=num('equity'),D=num('debt'),V=E+D,ke=num('ke')/100,kd=num('kd')/100,t=num('tax')/100;
+ const wacc=V?((E/V)*ke+(D/V)*kd*(1-t))*100:0;
+ $('wacc').textContent=wacc.toFixed(2)+'%';$('mWacc').textContent=wacc.toFixed(2)+'%';
+ $('equityShare').textContent=(V?E/V*100:0).toFixed(1)+'%';$('debtShare').textContent=(V?D/V*100:0).toFixed(1)+'%';
+ $('equityBar').style.width=(V?E/V*100:0)+'%';$('debtBar').style.width=(V?D/V*100:0)+'%';
+ $('totalFunding').textContent=money(V);$('heroInvestment').textContent=money(num('investment'));
+ const inv=num('investment'),n=Math.max(1,Math.floor(num('life'))),cf=Number($('cashflow').value)||0,r=num('discount')/100,salv=num('salvage');
+ let pv=0,total=0;for(let i=1;i<=n;i++){let flow=cf+(i===n?salv:0);pv+=flow/Math.pow(1+r,i);total+=flow;}
+ const npv=pv-inv,pi=inv?pv/inv:0;
+ $('npv').textContent=money(npv);$('mNpv').textContent=money(npv);$('npvStatus').textContent=npv>=0?'Positive NPV · financially attractive at this rate':'Negative NPV · review project assumptions';
+ $('npv').className=npv>=0?'positive':'negative';$('pi').textContent=pi.toFixed(2)+'×';$('mPI').textContent=pi.toFixed(2)+'×';
+ $('payback').textContent=cf>0?(inv/cf).toFixed(2)+' years':'Not recovered';$('rateUsed').textContent=(r*100).toFixed(2)+'%';$('totalInflows').textContent=money(total);$('lifeUsed').textContent=n+' years';
+ const cash=num('cash'),rec=num('receivables'),stock=num('inventory'),oa=num('otherAssets'),ap=num('payables'),sl=num('shortLiab');
+ const ca=cash+rec+stock+oa,cl=ap+sl,nwc=ca-cl,quick=ca-stock;
+ $('workingCapital').textContent=money(nwc);$('mWC').textContent=money(nwc);$('totalCA').textContent=money(ca);$('totalCL').textContent=money(cl);
+ $('currentRatio').textContent=cl?(ca/cl).toFixed(2)+'×':'Not defined (no current liabilities)';
+ $('quickAssets').textContent=money(quick);$('quickRatio').textContent=cl?(quick/cl).toFixed(2)+'×':'Not defined (no current liabilities)';
+ const fx=num('usd'),rate=num('fxrate'),fee=num('fxfee')/100; $('fxresult').textContent=inr(fx*rate*(1+fee));
+}
+document.querySelectorAll('input').forEach(el=>el.addEventListener('input',calc));
+function activateTab(name){
+ document.querySelectorAll('.nav a[data-tab]').forEach(a=>a.classList.toggle('active',a.dataset.tab===name));
+ document.querySelectorAll('.tab-panel[data-panel]').forEach(panel=>panel.classList.toggle('active',panel.dataset.panel===name));
+ const target=document.querySelector('.nav a[data-tab="'+name+'"]');
+ if(target) history.replaceState(null,'','#'+name);
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.nav a[data-tab]').forEach(a=>a.addEventListener('click',e=>{
+ e.preventDefault();activateTab(a.dataset.tab);
+}));
+const initial=(location.hash||'#overview').slice(1);
+activateTab(document.querySelector('.nav a[data-tab="'+initial+'"]')?initial:'overview');
+calc();
+</script></body></html>
